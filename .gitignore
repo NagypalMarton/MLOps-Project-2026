@@ -23,6 +23,8 @@ coverage.xml
 .dvc/tmp
 .dvc/state
 data/*.csv
+data/*.csv.backup
+data/*.csv.zip
 !data/.gitkeep
 
 # MLflow

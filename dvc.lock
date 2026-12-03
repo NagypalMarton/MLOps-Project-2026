@@ -5,8 +5,8 @@ stages:
     deps:
     - path: data/hotel_bookings.csv
       hash: md5
-      md5: 20e00e5ba40f5ee6bcd9b87fbf2670f9
-      size: 17055512
+      md5: 5bf588c5a949443e021fb7c847d31b27
+      size: 16855599
     - path: params.yaml
       hash: md5
       md5: f98b5c32e94ff5af19945a84cc631446
@@ -74,11 +74,11 @@ stages:
       size: 2289
     - path: reports/latest_run.json
       hash: md5
-      md5: 347fb8149c9b7abdc6a545a21e7729aa
+      md5: 23f8e2c3e0cd441a769f8cdeb9f07b05
       size: 54
     - path: reports/training_record.json
       hash: md5
-      md5: 7a0a1262695718ffbf56b1e3f548b076
+      md5: 5dc7f928800796636adbd8db56902b48
       size: 1240
   evaluate:
     cmd: python -m mlops_project.evaluate
@@ -143,8 +143,8 @@ stages:
     deps:
     - path: data/hotel_bookings.csv
       hash: md5
-      md5: 20e00e5ba40f5ee6bcd9b87fbf2670f9
-      size: 17055512
+      md5: 5bf588c5a949443e021fb7c847d31b27
+      size: 16855599
     - path: src/mlops_project/config.py
       hash: md5
       md5: 21980bb1cc8084c723bf38dbb78a9e82
@@ -187,7 +187,7 @@ stages:
       size: 595
     - path: reports/latest_run.json
       hash: md5
-      md5: 347fb8149c9b7abdc6a545a21e7729aa
+      md5: 23f8e2c3e0cd441a769f8cdeb9f07b05
       size: 54
     - path: src/mlops_project/gate.py
       hash: md5

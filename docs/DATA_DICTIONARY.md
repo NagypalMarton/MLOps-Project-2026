@@ -4,7 +4,7 @@ This dataset captures real-world operational records extracted directly from the
 
 ## Overview
 
-- **Dataset name / source / license:** Hotel Booking Demand / [Kaggle](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) (Original: Antonio, de Almeida and Nunes, 2019, *Data in Brief*) / CC0: Public Domain
+- **Dataset name / source / license:** Hotel Booking Demand / [version-pinned TidyTuesday CSV](https://github.com/rfordatascience/tidytuesday/tree/d75aaa0d31596ad6487ae0db20138067d301e031/data/2020/2020-02-11), sourced from Antonio, de Almeida and Nunes, 2019, *Data in Brief* / CC BY 4.0 (original article)
 - **Rows / features:** 119,390 rows / 32 features (including target and leakage columns)
 - **Task:** classification (supervised binary) — target column: `is_canceled`
 - **Class balance:** 37.04% canceled (`1`) vs. 62.96% completed (`0`)

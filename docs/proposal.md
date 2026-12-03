@@ -4,8 +4,8 @@
 
 **Hotel Booking Demand** - This dataset captures real-world hotel reservation records from two Portuguese hotels (a city hotel in Lisbon and a resort hotel in Algarve) between July 2015 and August 2017. Each row represents a single reservation entity documenting its lifecycle from booking to final resolution.
 
-- **Source**: [Kaggle Hotel Booking Demand Dataset](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) 
-- **License**: CC0: Public Domain
+- **Source**: [TidyTuesday public copy](https://github.com/rfordatascience/tidytuesday/tree/d75aaa0d31596ad6487ae0db20138067d301e031/data/2020/2020-02-11), based on the [original Hotel Booking Demand paper and dataset](https://pmc.ncbi.nlm.nih.gov/articles/PMC6297060/)
+- **License**: CC BY 4.0 (the original open-access article); the public CSV copy is version-pinned and downloadable without an API key
 - **Size**: 119,390 rows × 32 features (including target and leakage columns)
 - **Target Variable**: `is_canceled` (binary: 0 = not canceled/checked out, 1 = canceled/no-show)
 
@@ -99,4 +99,4 @@ This is a classic hospitality industry problem with direct financial impact. Hot
 - XGBoost/LightGBM (gradient boosting strengths)
 - Neural Networks (if feature engineering reveals complex patterns)
 
-This proposal establishes a feasible, impactful ML project that satisfies all constraints: tabular supervised learning dataset, appropriate scale, single clear target, openly licensed, and readily reproducible via CSV commit. The hotel cancellation prediction task offers clear business relevance while providing ample opportunity to apply MLOps practices across the semester.
+This proposal establishes a feasible, impactful ML project that satisfies all constraints: tabular supervised learning dataset, appropriate scale, single clear target, openly licensed, and reproducible from a version-pinned public CSV URL. The hotel cancellation prediction task offers clear business relevance while providing ample opportunity to apply MLOps practices across the semester.

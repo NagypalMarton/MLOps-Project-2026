@@ -42,14 +42,17 @@ encoding, missing-value handling, and leakage-column removal.
 ```bash
 # PowerShell: Copy-Item .env.example .env
 # POSIX shells: cp .env.example .env
-uv sync --all-groups
-uv run pytest -v              # green immediately (synthetic data)
+uv sync --locked --all-groups
+uv run --frozen pytest -q     # green immediately (synthetic data)
 ```
 
 ### 2. With Local Services (for HW1+)
 ```bash
-# Start infrastructure (PostgreSQL, Silo, MLflow)
+# Start infrastructure (PostgreSQL, Silo, MLflow, Prefect)
 make up                       # or: docker compose up -d --wait
+
+# Fetch the public, version-pinned source dataset (no Kaggle account/API key)
+uv run python -m mlops_project.fetch_data
 
 # Execute the full pipeline
 make repro                    # or: dvc repro
@@ -94,8 +97,15 @@ is gate-protected. The DVC `gate` stage publishes only a passing verdict;
 running the publish command directly refuses when `reports/gate.json` is not
 `pass`.
 
-Before running DVC commands that access Silo from a fresh shell, export the
-credentials from `.env`; DVC does not load dotenv files itself:
+The fetch command above downloads the pinned TidyTuesday copy of the Hotel
+Booking Demand dataset, verifies its MD5 against the committed DVC pointer,
+and needs no private service, account, or credential. The source dataset and
+its schema are described in [`docs/proposal.md`](docs/proposal.md).
+
+`.dvc/config` points at the local Silo container; it is not a shared remote
+available to a fresh clone. If that local Silo already contains the DVC object,
+export its local development credentials before using `dvc pull` because DVC
+does not load dotenv files itself:
 
 ```powershell
 $env:AWS_ACCESS_KEY_ID = "minioadmin"
@@ -104,10 +114,10 @@ $env:AWS_DEFAULT_REGION = "us-east-1"
 uv run dvc pull
 ```
 
-In a POSIX shell, use `set -a; . ./.env; set +a` before `dvc pull`. The
-prepared dataset and model are reproducible pipeline outputs and are marked
-`cache: false`, so a fresh clone pulls only the DVC-tracked source dataset and
-recreates those outputs with `dvc repro`.
+In a POSIX shell, use `set -a; . ./.env; set +a` before `dvc pull`. On a fresh
+clone, run `uv run python -m mlops_project.fetch_data` instead; it restores the
+same DVC-tracked source bytes from the public pinned URL. The prepared dataset
+and model are reproducible pipeline outputs marked `cache: false`.
 
 ## Next
 

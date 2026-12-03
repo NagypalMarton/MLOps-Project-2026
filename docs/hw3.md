@@ -16,6 +16,31 @@ The self-hosted Prefect server uses `prefecthq/prefect:3.6.21-python3.12`;
 database in the persistent Postgres volume, in a separate `prefect` database.
 `.env.example` points the host client at `http://127.0.0.1:4200/api`.
 
+### Fresh-clone setup and data access
+
+The grader does not need the author's `.env`, a Kaggle account, or access to
+the author's Silo. Copy `.env.example` to `.env`; its PostgreSQL and Silo
+credentials are local development defaults for the containers, not secrets.
+Then run:
+
+```text
+# PowerShell
+Copy-Item .env.example .env
+# POSIX shells
+cp .env.example .env
+uv sync --locked --all-groups
+uv run --frozen pytest -q
+uv run python -m mlops_project.fetch_data
+docker compose up -d --wait
+uv run python -m mlops_project.orchestration
+```
+
+`fetch_data` downloads the publicly accessible, version-pinned CSV and checks
+its MD5 against `data/hotel_bookings.csv.dvc`; it needs no private credentials.
+The local Silo DVC remote is not used for fresh-clone data setup. The flow
+trains and evaluates against the downloaded file and should complete with a GO
+gate verdict.
+
 ## R2: Retry policy
 
 | Prefect task | Retries? | Reason |
@@ -71,9 +96,9 @@ change and records `config_status: "uncommitted"`.
 Demonstration sequence (run in a disposable clone):
 
 ```text
-# Change max_iter from 1000 to 1001 without committing it.
+# Change max_iter from 1001 to 1000 without committing it.
 uv run python -m mlops_project.orchestration
-# reports/training_record.json: config_status=uncommitted, max_iter=1001
+# reports/training_record.json: config_status=uncommitted, max_iter=1000
 uv run python -m mlops_project.orchestration --scheduled
 # Refuses before training: params.yaml has staged or unstaged changes.
 
@@ -83,15 +108,17 @@ git add params.yaml
 # Include the required co-author trailer.
 git commit -m "HW3 - R3: Record training parameters" -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 uv run python -m mlops_project.orchestration --scheduled
-# reports/training_record.json: config_status=committed, max_iter=1001
+# reports/training_record.json: config_status=committed, max_iter=1000
 ```
 
-The Git identity is local to the disposable demonstration clone. Restore
-any demonstration-only edits, retain the committed model parameter, and confirm
-the clone's `git status` is clean after completing the demonstration.
-For the run documented below, the repository had local identity
-`Nagypál Márton <nagypalmarton@outlook.com>`; a fresh clone can instead use the
-demonstration identity configured in the commands.
+The Git identity is local to the disposable demonstration clone. The commit
+may remain, but restore generated tracked outputs and confirm the clone's
+`git status` is clean:
+
+```text
+git restore -- metrics/fairness.json metrics/metrics.json metrics/slices.json reports/gate.json reports/latest_run.json reports/training_record.json reports/validation.json
+git status --short
+```
 
 The flow parameters only select execution policy (`scheduled`,
 `register_model`, and demonstration controls); model construction continues
@@ -200,6 +227,18 @@ This flow calls the same preparation function directly rather than running
 reported no changed output for `prepare`; the DVC lock file and pointers were
 not updated by this demonstration.
 
+After capturing the evidence, restore the committed run outputs in the
+disposable clone:
+
+```text
+uv run python -m mlops_project.orchestration
+git restore -- metrics/fairness.json metrics/metrics.json metrics/slices.json reports/gate.json reports/latest_run.json reports/training_record.json reports/validation.json
+Remove-Item reports/prefect-failures.jsonl
+git status --short
+```
+
+In a POSIX shell, use `rm -f reports/prefect-failures.jsonl` instead.
+
 ## R6: Quality gate remains authoritative
 
 The flow invokes `run_gate(register_model=True)` only after evaluation. A
@@ -242,19 +281,32 @@ Model publication refused: reports/gate.json is not a GO verdict (status='fail')
 
 MLflow returned no registered model version for the failed run
 `16db8155ea9a4d91aa84151023cf5605`; the flow therefore did not create a
-version or move the `staging` alias. `params.yaml`, the prepared dataset, model,
-metrics, and generated reports were restored to their pre-demonstration
-contents afterward.
+version or move the `staging` alias.
+
+After recording the refusal, restore the committed setting, run the GO flow to
+rebuild the ignored prepared/model artifacts, then reset tracked generated
+reports in the disposable clone:
+
+```text
+git restore -- params.yaml
+uv run python -m mlops_project.orchestration
+git restore -- metrics/fairness.json metrics/metrics.json metrics/slices.json reports/gate.json reports/latest_run.json reports/training_record.json reports/validation.json
+```
+
+Remove the local-only failure log (`Remove-Item reports/prefect-failures.jsonl`
+in PowerShell, or `rm -f reports/prefect-failures.jsonl` in a POSIX shell) and
+confirm `git status --short` is empty. This restores the committed GO model
+artifacts while keeping the demonstration commit in that disposable clone.
 
 ## R7: Run history
 
-At the final history check on `2026-12-03`, Prefect reported **18 flow-run
-records**: 6 `Completed`, 5 `Failed`, 4 `Cancelled`, and 3 `Scheduled`. The
+At the final history check on `2026-12-03`, Prefect reported **19 flow-run
+records**: 7 `Completed`, 5 `Failed`, 4 `Cancelled`, and 3 `Scheduled`. The
 three scheduled records had not started yet. The cancelled entries are old
 smoke-test queue records and the orphaned run left by stopping its local
 runner; no flow or task remained `Running`.
 
-There were **60 task-run records**: 54 `Completed`, 5 `Failed`, and 1
+There were **67 task-run records**: 61 `Completed`, 5 `Failed`, and 1
 `Cancelled`. The retried task was `check-mlflow-availability-521` in completed
 flow `tacky-polecat`: its first attempt logged the injected transient
 `ConnectionError`, then attempt 2 succeeded. Prefect stored `run_count=2`.
