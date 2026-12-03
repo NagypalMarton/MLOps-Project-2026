@@ -9,7 +9,7 @@ stages:
       size: 17055512
     - path: params.yaml
       hash: md5
-      md5: 8a710a1a64e76cc3cc194b492822bee0
+      md5: f98b5c32e94ff5af19945a84cc631446
       size: 595
     - path: reports/validation.json
       hash: md5
@@ -41,12 +41,12 @@ stages:
       size: 19237864
     - path: params.yaml
       hash: md5
-      md5: 8a710a1a64e76cc3cc194b492822bee0
+      md5: f98b5c32e94ff5af19945a84cc631446
       size: 595
     - path: src/mlops_project/cli.py
       hash: md5
-      md5: 38cfeae778fb1a7b5f645cb409799c00
-      size: 5999
+      md5: 667c7cc00f64903e7344575be28d9ddc
+      size: 6440
     - path: src/mlops_project/config.py
       hash: md5
       md5: 21980bb1cc8084c723bf38dbb78a9e82
@@ -59,19 +59,27 @@ stages:
       hash: md5
       md5: 46881f694f7d8b7b372c1ffe1f101ee3
       size: 1127
+    - path: src/mlops_project/provenance.py
+      hash: md5
+      md5: 4644f45126666da66bdbcd657d8cda12
+      size: 1428
     - path: src/mlops_project/train.py
       hash: md5
-      md5: 6fc52143af1c17dc975e27d907d64324
-      size: 1936
+      md5: cdd48bbffb117a2f3ac16428c78936ff
+      size: 2958
     outs:
     - path: model/model.pkl
       hash: md5
-      md5: 775668eb880383ca165316484116901e
+      md5: e0ae944a4970dab712b6fad556cb6f99
       size: 2289
     - path: reports/latest_run.json
       hash: md5
-      md5: f073a4fa2a353ff3a47e0a1a52cfee32
+      md5: 347fb8149c9b7abdc6a545a21e7729aa
       size: 54
+    - path: reports/training_record.json
+      hash: md5
+      md5: 7a0a1262695718ffbf56b1e3f548b076
+      size: 1240
   evaluate:
     cmd: python -m mlops_project.evaluate
     deps:
@@ -81,7 +89,7 @@ stages:
       size: 19237864
     - path: model/model.pkl
       hash: md5
-      md5: 775668eb880383ca165316484116901e
+      md5: e0ae944a4970dab712b6fad556cb6f99
       size: 2289
     - path: src/mlops_project/config.py
       hash: md5
@@ -151,8 +159,8 @@ stages:
       size: 5986
     - path: src/mlops_project/validate.py
       hash: md5
-      md5: 556002842c4b4622fca068b6c4bd70a9
-      size: 1208
+      md5: c667ff329c97404e9a4278bc3cdc52aa
+      size: 1374
     outs:
     - path: reports/validation.json
       hash: md5
@@ -175,16 +183,16 @@ stages:
       size: 1163
     - path: params.yaml
       hash: md5
-      md5: 8a710a1a64e76cc3cc194b492822bee0
+      md5: f98b5c32e94ff5af19945a84cc631446
       size: 595
     - path: reports/latest_run.json
       hash: md5
-      md5: f073a4fa2a353ff3a47e0a1a52cfee32
+      md5: 347fb8149c9b7abdc6a545a21e7729aa
       size: 54
     - path: src/mlops_project/gate.py
       hash: md5
-      md5: c4e3071e1fb1bc1678fe10fb8d4e6450
-      size: 4799
+      md5: e58e5ee9f52dde20d0513b67479de545
+      size: 5020
     - path: src/mlops_project/publish.py
       hash: md5
       md5: 3516e0964a0e006647ff869128c535c3
