@@ -16,6 +16,8 @@ dependencies = [
     "joblib>=1.0.0",
     "matplotlib>=3.0.0",
     "pandera[pandas]>=0.26.0",
+    "prefect==3.6.21",
+    "fastapi>=0.111,<0.116",
 ]
 
 [dependency-groups]

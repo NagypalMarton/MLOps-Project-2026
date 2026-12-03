@@ -114,7 +114,7 @@ def evaluate_gate(
     }
 
 
-def main() -> None:
+def run_gate(register_model: bool = True) -> dict[str, Any]:
     metrics = json.loads(Path("metrics/metrics.json").read_text(encoding="utf-8"))
     slices = json.loads(Path("metrics/slices.json").read_text(encoding="utf-8"))
     params = yaml.safe_load(Path("params.yaml").read_text(encoding="utf-8"))
@@ -138,12 +138,20 @@ def main() -> None:
         f"failed={verdict['failed']} "
         f"skipped={verdict['skipped']}"
     )
-    if verdict["status"] in {"fail", "skipped"}:
-        raise SystemExit(1)
-    if verdict["status"] == "pass":
+    if verdict["status"] != "pass":
+        raise RuntimeError(f"Quality gate refused the model: {verdict['status']}.")
+    if register_model:
         from .publish import publish_model
 
         publish_model()
+    return verdict
+
+
+def main() -> None:
+    try:
+        run_gate()
+    except RuntimeError as error:
+        raise SystemExit(1) from error
 
 
 if __name__ == "__main__":

@@ -31,11 +31,14 @@ stages:
       - src/mlops_project/model.py
       - src/mlops_project/train.py
       - src/mlops_project/cli.py
+      - src/mlops_project/provenance.py
       - params.yaml
     outs:
       - model/model.pkl:
           cache: false
       - reports/latest_run.json:
+          cache: false
+      - reports/training_record.json:
           cache: false
   evaluate:
     cmd: python -m mlops_project.evaluate

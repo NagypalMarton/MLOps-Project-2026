@@ -16,6 +16,24 @@ services:
       timeout: 5s
       retries: 5
 
+  prefect-db-init:
+    image: postgres:15-alpine
+    env_file:
+      - .env
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        until pg_isready -h postgres -U "$$POSTGRES_USER"; do sleep 1; done;
+        if [ "$$(psql -h postgres -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+        -tAc "SELECT 1 FROM pg_database WHERE datname='prefect'")" != "1" ];
+        then createdb -h postgres -U "$$POSTGRES_USER" prefect; fi
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
   silo:
     image: pgsty/silo:latest
     container_name: mlops-hw1-silo
@@ -82,6 +100,34 @@ services:
         condition: service_healthy
       silo-init:
         condition: service_completed_successfully
+
+  prefect-server:
+    image: prefecthq/prefect:3.6.21-python3.12
+    container_name: mlops-hw3-prefect-server
+    restart: unless-stopped
+    environment:
+      PREFECT_API_URL: http://prefect-server:4200/api
+      PREFECT_SERVER_API_HOST: 0.0.0.0
+      PREFECT_SERVER_DATABASE_CONNECTION_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/prefect
+    command: ["prefect", "server", "start", "--host", "0.0.0.0"]
+    ports:
+      - "4200:4200"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      prefect-db-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4200/api/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
 volumes:
   postgres_data:

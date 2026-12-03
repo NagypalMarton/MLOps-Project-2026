@@ -48,6 +48,7 @@ _thumbs
 # Logs
 logs
 *.log
+reports/prefect-failures.jsonl
 
 # Temporary files
 *.tmp

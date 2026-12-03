@@ -69,6 +69,12 @@ uv run python -m mlops_project.publish
 # Refresh the committed gate baseline from the staging alias
 uv run python -m mlops_project.refresh_baseline
 
+# Create the daily Prefect deployment and serve its scheduled runs
+uv run python -m mlops_project.orchestration --serve
+
+# Run the same pipeline manually (exploratory changes are allowed)
+uv run python -m mlops_project.orchestration
+
 # View pipeline DAG
 make dag                      # or: dvc dag
 
@@ -79,7 +85,8 @@ make down                     # or: docker compose down
 `docker compose up -d --wait` builds the current MLflow image, starts Postgres
 and Silo, and creates the `mlflow-artifacts` and `dvc-data` buckets idempotently.
 MLflow is available at
-`http://localhost:5000`; Silo's API and console are at ports `9000` and `9001`.
+`http://localhost:5000`; Prefect is at `http://localhost:4200`; Silo's API and
+console are at ports `9000` and `9001`.
 The Silo remote uses `http://localhost:9000` from the host.
 
 Training logs the model and writes `model/model.pkl`, but registry publication

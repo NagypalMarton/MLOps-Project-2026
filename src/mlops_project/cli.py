@@ -112,7 +112,15 @@ def _settings_from_params(settings: Settings) -> Settings:
     return replace(settings, max_iter=int(max_iter))
 
 
-def log_mlflow_run(settings, model, metrics, y_test, y_pred, y_pred_proba) -> str:
+def log_mlflow_run(
+    settings,
+    model,
+    metrics,
+    y_test,
+    y_pred,
+    y_pred_proba,
+    run_metadata: dict | None = None,
+) -> str:
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI")
     if not tracking_uri or not tracking_uri.strip():
         raise EnvironmentError("MLFLOW_TRACKING_URI must be configured.")
@@ -127,6 +135,13 @@ def log_mlflow_run(settings, model, metrics, y_test, y_pred, y_pred_proba) -> st
         mlflow.set_tag("dvc_md5", dvc_md5)
         mlflow.set_tag("dvc_remote_uri", _get_dvc_remote_uri())
         mlflow.set_tag("git_commit", _get_git_commit())
+        if run_metadata is not None:
+            mlflow.set_tag(
+                "params_git_status", run_metadata["config_status"]
+            )
+            mlflow.set_tag("scheduled_run", str(run_metadata["scheduled"]).lower())
+            if run_metadata.get("flow_run_id"):
+                mlflow.set_tag("prefect_flow_run_id", run_metadata["flow_run_id"])
         for key, value in metrics.items():
             mlflow.log_metric(key, value)
         mlflow_sklearn.log_model(model, "model")

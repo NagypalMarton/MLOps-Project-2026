@@ -18,7 +18,7 @@ def _write_report(report: dict) -> None:
     REPORT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
 
-def main() -> None:
+def validate_data() -> dict:
     settings = load_settings()
     frame = load_dataframe(settings)
     try:
@@ -32,16 +32,23 @@ def main() -> None:
                 "error": str(error),
             }
         )
-        raise SystemExit("Data validation failed; see reports/validation.json.")
+        raise ValueError("Data validation failed; see reports/validation.json.") from error
 
-    _write_report(
-        {
-            "valid": True,
-            "rows": len(frame),
-            "columns": len(frame.columns),
-            "contract": "Ingestion",
-        }
-    )
+    report = {
+        "valid": True,
+        "rows": len(frame),
+        "columns": len(frame.columns),
+        "contract": "Ingestion",
+    }
+    _write_report(report)
+    return report
+
+
+def main() -> None:
+    try:
+        validate_data()
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
 
 
 if __name__ == "__main__":
