@@ -89,6 +89,9 @@ uv run python -m mlops_project.orchestration --scheduled
 The Git identity is local to the disposable demonstration clone. Restore
 any demonstration-only edits, retain the committed model parameter, and confirm
 the clone's `git status` is clean after completing the demonstration.
+For the run documented below, the repository had local identity
+`Nagypál Márton <nagypalmarton@outlook.com>`; a fresh clone can instead use the
+demonstration identity configured in the commands.
 
 The flow parameters only select execution policy (`scheduled`,
 `register_model`, and demonstration controls); model construction continues
@@ -96,9 +99,29 @@ to use the hyperparameters from `params.yaml`.
 
 ### Observed provenance demonstration
 
-The observed uncommitted/manual, scheduled-refusal, and committed/scheduled
-records are added here after the sequence above is run. The separate
-`max_iter: 1` quality-gate refusal is documented under R6.
+The manual run `elated-heron`
+(`ba718107-02e0-4759-b3ba-159ed8554972`) completed at
+`2026-12-03 20:23:49 UTC`. Its MLflow run
+`232e255618034e69a2dea1a2ee3c6fcf` recorded `max_iter=1001`,
+`params_git_status=uncommitted`, and `scheduled_run=false`; the gate passed.
+The matching `reports/training_record.json` at that point also recorded
+`config_status=uncommitted`.
+
+The scheduled-entry refusal was run `brass-hound`
+(`caac73e2-04bb-421b-95db-3cd51d3461aa`), state `Failed`. Only
+`check-parameter-commit` started; it emitted the uncommitted-parameters error
+before availability, validation, preparation, or training.
+
+Commit `762e3cf` changed `params.yaml` from `max_iter: 1000` to
+`max_iter: 1001`. The post-commit scheduled-entry run `acoustic-bittern`
+(`dca9d40e-ba41-4096-b1b4-f94f9e3e0a7e`) completed at
+`2026-12-03 20:24:42 UTC`. Its MLflow run
+`89995952eae04af6a014778d1a6dd831` recorded `max_iter=1001`,
+`params_git_status=committed`, and `scheduled_run=true`; its gate passed
+(`7` passed, `0` failed, `1` skipped) and publication created registry version
+`32`. The flow was run with the same `scheduled=true` and `register_model=true`
+settings as the deployment. The later DVC reproduction also recorded the
+committed `max_iter=1001` in the latest training record.
 
 ## R4: Schedule
 
@@ -126,9 +149,9 @@ Prefect history contains scheduled run `secret-ringtail`
 `Europe/Budapest`; its stored schedule is active and passes
 `scheduled=true, register_model=true`.
 
-The local `--serve` process is currently stopped, so this active deployment
-will not execute future runs until that process is started again. The API can
-retain scheduled records while no process is available to run them. The
+The local `uv run python -m mlops_project.orchestration --serve` process is
+running and polling. Prefect reports the deployment as `READY`, with its active
+daily cron; Docker Compose reports the Prefect API healthy. The
 `secret-ringtail` evidence was captured during a temporary accelerated schedule
 smoke test; the deployment was subsequently restored to its daily cron.
 
@@ -225,22 +248,21 @@ contents afterward.
 
 ## R7: Run history
 
-At the time this document was updated, the Prefect server reported **12 flow
-run records**: 4 `Completed`, 4 `Failed`, 3 `Scheduled`, and 1 `Running`.
-The 3 `Scheduled` records had not started. The remaining `Running` record is
-`thundering-corgi`, an auto-scheduled run whose local runner was stopped while
-`prepare-data` was still marked `Running`; it is not counted as a completed or
-failed run.
+At the final history check on `2026-12-03`, Prefect reported **18 flow-run
+records**: 6 `Completed`, 5 `Failed`, 4 `Cancelled`, and 3 `Scheduled`. The
+three scheduled records had not started yet. The cancelled entries are old
+smoke-test queue records and the orphaned run left by stopping its local
+runner; no flow or task remained `Running`.
 
-There were **45 task-run records**: 40 `Completed`, 4 `Failed`, and 1
-`Running`. The retried task was `check-mlflow-availability-521` in completed
+There were **60 task-run records**: 54 `Completed`, 5 `Failed`, and 1
+`Cancelled`. The retried task was `check-mlflow-availability-521` in completed
 flow `tacky-polecat`: its first attempt logged the injected transient
 `ConnectionError`, then attempt 2 succeeded. Prefect stored `run_count=2`.
 
 The deployment is `hotel-booking-daily-training`, scheduled daily at 02:00
-Europe/Budapest (`0 2 * * *`). The server retains the schedule and run history,
-but the local `uv run python -m mlops_project.orchestration --serve` process
-must remain alive to execute future runs.
+Europe/Budapest (`0 2 * * *`). Its status was `READY`; the local
+`uv run python -m mlops_project.orchestration --serve` process must remain
+alive to execute future runs.
 
 ## R8: What the orchestrator cannot tell you
 
@@ -251,9 +273,8 @@ field is a valid protected attribute, or detect future drift without new
 measurements. A green task history also cannot guarantee the external MLflow or
 Silo services will remain available after the flow finishes. Those questions
 still need domain review, a valid fairness data-collection process, monitoring,
-and service-health checks. Prefect also cannot always distinguish a dead local
-runner from a slow task immediately: this history contains one scheduled flow
-and task still marked `Running` after its runner process was stopped.
+and service-health checks. Prefect retains run history but does not itself
+restart this machine's local `serve` process if the host stops or loses power.
 
 ## R9: Tests
 
