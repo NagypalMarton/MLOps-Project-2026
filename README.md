@@ -31,8 +31,8 @@ encoding, missing-value handling, and leakage-column removal.
 ## Dataset Information (Tracked with DVC)
 
 - **Pointer file**: `data/hotel_bookings.csv.dvc`
-- **MD5 hash**: `20e00e5ba40f5ee6bcd9b87fbf2670f9`
-- **Size**: 17,055,512 bytes (~17.1 MB)
+- **MD5 hash**: `5bf588c5a949443e021fb7c847d31b27`
+- **Size**: 16,855,599 bytes (~16.9 MB)
 - **Dimensions**: 119,390 rows × 32 columns
 - **Target column**: `is_canceled` (binary classification)
 

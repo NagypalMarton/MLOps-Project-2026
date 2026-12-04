@@ -1,0 +1,26 @@
+model:
+  candidate: v2
+  replaces: v1
+
+strategy: canary
+
+canary:
+  percent: 10
+
+smoke:
+  min_probability_spread: 0.10
+
+load:
+  expected_rps: 20
+  max_p95_ms: 300
+  max_error_rate: 0.01
+
+promote:
+  when:
+    - no failed smoke checks for 24 hours
+    - error rate stays below 1 percent for 24 hours
+
+rollback:
+  when:
+    - any smoke check fails
+    - error rate exceeds 1 percent

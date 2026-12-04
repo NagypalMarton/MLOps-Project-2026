@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
+from sklearn.model_selection import train_test_split
 
 from .config import Settings
 from .schemas import validate_ingestion, validate_model_input
@@ -19,6 +19,51 @@ def load_dataframe(settings: Settings) -> pd.DataFrame:
     return pd.read_csv(settings.data_path)
 
 
+def feature_encoding(df: pd.DataFrame) -> dict:
+    """Fit the deterministic feature transforms used by training and serving."""
+    df = df.copy()
+    for col in ("reservation_status", "reservation_status_date"):
+        if col in df.columns:
+            df = df.drop(columns=[col])
+
+    numeric_cols = list(df.select_dtypes(include=["int64", "float64"]).columns)
+    categorical_cols = list(df.select_dtypes(include=["object", "bool"]).columns)
+    return {
+        "numeric_columns": numeric_cols,
+        "categorical_columns": categorical_cols,
+        "numeric_medians": {
+            col: float(df[col].median()) for col in numeric_cols
+        },
+        "categories": {
+            col: LabelEncoder()
+            .fit(df[col].fillna("missing").to_numpy(dtype=str))
+            .classes_.tolist()
+            for col in categorical_cols
+        },
+    }
+
+
+def transform_features(df: pd.DataFrame, encoding: dict) -> np.ndarray:
+    """Apply a saved training-time encoding to one or more feature rows."""
+    df = df.copy()
+    arrays = []
+    for col in encoding["numeric_columns"]:
+        values = pd.to_numeric(df[col], errors="raise")
+        values = values.fillna(encoding["numeric_medians"][col])
+        arrays.append(values.to_numpy(dtype=float).reshape(-1, 1))
+
+    for col in encoding["categorical_columns"]:
+        categories = {
+            value: index
+            for index, value in enumerate(encoding["categories"][col])
+        }
+        values = df[col].fillna("missing").astype(str)
+        encoded = values.map(categories).fillna(-1).to_numpy(dtype=float)
+        arrays.append(encoded.reshape(-1, 1))
+
+    return np.hstack(arrays) if arrays else np.empty((len(df), 0))
+
+
 def _preprocess_features(df: pd.DataFrame) -> np.ndarray:
     """
     Preprocess features to a numeric numpy array.
@@ -28,40 +73,8 @@ def _preprocess_features(df: pd.DataFrame) -> np.ndarray:
     - Categorical: fill missing with 'missing' then label encode.
     Returns a 2D numpy array (n_samples, n_features).
     """
-    # Make a copy to avoid modifying the original
-    df = df.copy()
-
-    # Drop leakage columns if present
-    leakage_columns = ["reservation_status", "reservation_status_date"]
-    for col in leakage_columns:
-        if col in df.columns:
-            df = df.drop(columns=[col])
-
-    # Separate feature types
-    numeric_cols = df.select_dtypes(include=["int64", "float64"]).columns
-    categorical_cols = df.select_dtypes(include=["object", "bool"]).columns
-
-    processed_arrays = []
-
-    # Process numeric columns
-    for col in numeric_cols:
-        median_val = df[col].median()
-        numeric_values = df[col].fillna(median_val).to_numpy(dtype=float)
-        processed_arrays.append(numeric_values.reshape(-1, 1))
-
-    # Process categorical columns
-    for col in categorical_cols:
-        categorical_values = df[col].fillna("missing").to_numpy(dtype=str)
-        le = LabelEncoder()
-        encoded_values = le.fit_transform(categorical_values)
-        processed_arrays.append(np.asarray(encoded_values, dtype=float).reshape(-1, 1))
-
-    # Horizontally stack all processed columns
-    if processed_arrays:
-        return np.hstack(processed_arrays)
-    else:
-        # Return empty array with correct number of rows
-        return np.empty((len(df), 0))
+    encoding = feature_encoding(df)
+    return transform_features(df, encoding)
 
 
 def _clean_for_model(frame: pd.DataFrame) -> pd.DataFrame:

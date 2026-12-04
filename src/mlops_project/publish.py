@@ -43,6 +43,22 @@ def publish_model(
             run_id=run_id,
         )
     client.set_registered_model_alias(MODEL_NAME, ALIAS, version.version)
+    model_path = Path("model/provenance.json")
+    model_path.write_text(
+        json.dumps(
+            {
+                "model_version": str(version.version),
+                "run_id": run_id,
+                "gate_verdict": "GO",
+                "store_version": None,
+                "source": f"MLflow registry alias {ALIAS}",
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     print(
         f"published model={MODEL_NAME} version={version.version} "
         f"alias={ALIAS} run_id={run_id}"

@@ -6,7 +6,7 @@
     "precision": 0.7934,
     "recall": 0.7927
   },
-  "mlflow_run_id": "d04b4ef5c0304b97b9f3aa35a63d6146",
+  "mlflow_run_id": "bf4c9ef1e2a64351bfc2805973baa8b4",
   "model_params": {
     "max_iter": 1001
   },

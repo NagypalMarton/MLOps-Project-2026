@@ -25,7 +25,12 @@ coverage.xml
 data/*.csv
 data/*.csv.backup
 data/*.csv.zip
+data/feature_encoding.json
 !data/.gitkeep
+
+# Reproducible serving artifacts; regenerate with `dvc repro`.
+model/
+model-store/
 
 # MLflow
 mlruns/
@@ -51,6 +56,8 @@ _thumbs
 logs
 *.log
 reports/prefect-failures.jsonl
+reports/drift.json
+reports/drift.html
 
 # Temporary files
 *.tmp
@@ -77,6 +84,9 @@ celerybeat-schedule
 
 # Pandas
 *.pkl
+*.db
+*.db-wal
+*.db-shm
 
 # TensorFlow
 *.meta

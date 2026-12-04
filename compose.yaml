@@ -129,6 +129,43 @@ services:
       timeout: 5s
       retries: 12
 
+  prediction-api:
+    profiles: ["serving"]
+    image: hotel-cancellation:local
+    build:
+      context: .
+      dockerfile: serve.Dockerfile
+    container_name: mlops-hw4-prediction-api
+    restart: unless-stopped
+    environment:
+      MODEL_PATH: /app/model/model.pkl
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  prometheus:
+    profiles: ["serving"]
+    image: prom/prometheus:v3.5.0
+    container_name: mlops-hw4-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      prediction-api:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   silo_data:
+  prometheus_data:

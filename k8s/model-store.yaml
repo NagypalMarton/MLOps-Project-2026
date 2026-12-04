@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: hotel-booking-models
+spec:
+  capacity:
+    storage: 512Mi
+  accessModes:
+    - ReadOnlyMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  hostPath:
+    path: /var/lib/hotel-model-store
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hotel-booking-models
+spec:
+  accessModes:
+    - ReadOnlyMany
+  storageClassName: ""
+  volumeName: hotel-booking-models
+  resources:
+    requests:
+      storage: 512Mi

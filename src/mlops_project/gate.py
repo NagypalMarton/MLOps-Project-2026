@@ -138,12 +138,36 @@ def run_gate(register_model: bool = True) -> dict[str, Any]:
         f"failed={verdict['failed']} "
         f"skipped={verdict['skipped']}"
     )
+    latest_run = json.loads(Path("reports/latest_run.json").read_text(encoding="utf-8"))
+    model_version = f"run-{latest_run['run_id'][:8]}"
+    source = "local training artifact"
+    if verdict["status"] != "pass":
+        gate_verdict = "NO-GO"
+    else:
+        gate_verdict = "GO"
+        if register_model:
+            from .publish import publish_model
+
+            model_version = publish_model()
+            source = "MLflow registry"
+    Path("model/provenance.json").write_text(
+        json.dumps(
+            {
+                "model_version": str(model_version),
+                "run_id": latest_run["run_id"],
+                "gate_verdict": gate_verdict,
+                "store_version": None,
+                "criteria_version": verdict["criteria_version"],
+                "source": source,
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     if verdict["status"] != "pass":
         raise RuntimeError(f"Quality gate refused the model: {verdict['status']}.")
-    if register_model:
-        from .publish import publish_model
-
-        publish_model()
     return verdict
 
 

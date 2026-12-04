@@ -1,18 +1,27 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pandas as pd
 import yaml
 from sklearn.model_selection import train_test_split
 
 from .config import Settings, load_settings
-from .data import build_dataset, load_dataframe
+from .data import _clean_for_model, build_dataset, feature_encoding, load_dataframe
 
 
 def prepare_data(settings: Settings | None = None) -> tuple:
     if settings is None:
         settings = load_settings()
-    X_train, X_test, y_train, y_test = build_dataset(settings)
     raw = load_dataframe(settings)
+    X_train, X_test, y_train, y_test = build_dataset(settings, frame=raw)
+    cleaned = _clean_for_model(raw)
+    encoding = feature_encoding(cleaned.drop(columns=[settings.target_column]))
+    Path("data/feature_encoding.json").write_text(
+        json.dumps(encoding, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
     guest_total = (
         raw["adults"] + raw["children"].fillna(0) + raw["babies"]
     )

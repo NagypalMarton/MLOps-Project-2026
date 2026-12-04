@@ -18,11 +18,17 @@ dependencies = [
     "pandera[pandas]>=0.26.0",
     "prefect==3.6.21",
     "fastapi>=0.111,<0.116",
+    "uvicorn[standard]>=0.30,<1",
+    "prometheus-client>=0.20,<1",
+    "httpx>=0.27,<1",
 ]
 
 [dependency-groups]
 test = [
     "pytest>=8.0.0",
+]
+drift = [
+    "evidently==0.7.21",
 ]
 
 [project.scripts]

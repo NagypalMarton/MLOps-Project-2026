@@ -1,0 +1,14 @@
+service: hotel-booking-prediction-api
+window: 30d
+objectives:
+  availability:
+    indicator: >-
+      good / valid, where good is a /predict response with status 2xx and valid
+      is a /predict response whose status is not 422.
+    target: 0.99
+    valid_request_statuses: "all /predict responses except 422"
+    good_request_statuses: "2xx responses"
+    http_422_is_valid: false
+    rationale: >-
+      HTTP 422 means the request was rejected by the input contract and was not a
+      valid model request; keep caller data-quality failures out of model availability.

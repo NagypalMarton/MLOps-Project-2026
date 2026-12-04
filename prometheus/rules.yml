@@ -1,0 +1,11 @@
+groups:
+  - name: hotel-prediction-service
+    rules:
+      - alert: HotelPredictionServiceDown
+        expr: up{job="hotel-prediction-api"} == 0
+        for: 30s
+        labels:
+          severity: ticket
+        annotations:
+          summary: Hotel booking prediction service is unavailable
+          description: Prometheus cannot scrape prediction-api:8000.

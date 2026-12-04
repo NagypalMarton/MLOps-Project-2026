@@ -22,10 +22,13 @@ stages:
     outs:
       - data/prepared.csv:
           cache: false
+      - data/feature_encoding.json:
+          cache: false
   train:
     cmd: python -m mlops_project.train
     deps:
       - data/prepared.csv
+      - data/feature_encoding.json
       - src/mlops_project/config.py
       - src/mlops_project/data.py
       - src/mlops_project/model.py
@@ -35,6 +38,8 @@ stages:
       - params.yaml
     outs:
       - model/model.pkl:
+          cache: false
+      - model/feature_encoding.json:
           cache: false
       - reports/latest_run.json:
           cache: false
@@ -72,4 +77,6 @@ stages:
       - params.yaml
     outs:
       - reports/gate.json:
+          cache: false
+      - model/provenance.json:
           cache: false

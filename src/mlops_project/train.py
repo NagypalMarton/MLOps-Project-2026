@@ -90,6 +90,10 @@ def train_pipeline(
         json.dumps(record, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
+    Path("model/feature_encoding.json").write_text(
+        Path("data/feature_encoding.json").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
     return record
 
 

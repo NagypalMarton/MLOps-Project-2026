@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Optional
+
 import pandera.pandas as pa
 from pandera.typing import DataFrame, Series
 
@@ -125,9 +127,22 @@ class ModelInput(pa.DataFrameModel):
         strict = True
 
 
+class PredictionInput(ModelInput):
+    """Model input for serving, where the training label is absent."""
+
+    is_canceled: Optional[Series[int]] = pa.Field(ge=0, le=1, nullable=True)
+
+    class Config:
+        strict = True
+
+
 def validate_ingestion(frame: DataFrame[Ingestion]) -> DataFrame[Ingestion]:
     return Ingestion.validate(frame)
 
 
 def validate_model_input(frame: DataFrame[ModelInput]) -> DataFrame[ModelInput]:
     return ModelInput.validate(frame)
+
+
+def validate_prediction_input(frame: DataFrame[PredictionInput]) -> DataFrame[PredictionInput]:
+    return PredictionInput.validate(frame)
